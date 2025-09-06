@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dynamic Resume Builder</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Dynamic Resume Builder</h1>
+  </header>
+
+  <div class="container">
+
+    <!-- Form Panel -->
+    <form id="resume-form">
+      <h2>Enter Your Details</h2>
+
+      <h4>Personal Information</h4>
+
+      <label for="name">Name</label>
+      <input type="text" id="name" placeholder="Your full name" required />
+
+      <label for="age">Age</label>
+      <input type="number" id="age" placeholder="Your age" min="1" max="150" required />
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="example@mail.com" required />
+
+      <label for="phone">Phone</label>
+      <div class="phone-input">
+        <input type="text" readonly class="country-code" value="+91" />
+        <input
+          type="tel"
+          id="phone"
+          placeholder="10-digit number"
+          pattern="\\d{10}"
+          required
+          maxlength="10"
+        />
+      </div>
+
+      <h4>Education</h4>
+      <div id="education-list"></div>
+      <button type="button" id="add-education">Add Education Entry</button>
+
+      <h4>Work Experience</h4>
+      <div id="work-list"></div>
+      <button type="button" id="add-work">Add Work Experience</button>
+
+      <h4>Skills</h4>
+      <div id="skill-list"></div>
+      <button type="button" id="add-skill">Add Skill</button>
+
+      <button type="button" id="reset-btn">Reset</button>
+      <button type="button" id="download-btn">Download as PDF</button>
+    </form>
+
+    <!-- Preview Panel -->
+    <div id="resume-preview">
+      <h2>RESUME</h2>
+      <h3 id="preview-name">Your Name</h3>
+      <p><strong>Age:</strong> <span id="preview-age">--</span></p>
+      <p><strong>Email:</strong> <span id="preview-email">your.email@example.com</span></p>
+      <p><strong>Phone:</strong> <span id="preview-phone">+91-XXXXXXXXXX</span></p>
+      <hr />
+
+      <div>
+        <h4 class="section-title">Education</h4>
+        <div id="preview-education" class="section-content">Education details will appear here.</div>
+      </div>
+
+      <div>
+        <h4 class="section-title">Work Experience</h4>
+        <div id="preview-work" class="section-content">Work experience details will appear here.</div>
+      </div>
+
+      <div>
+        <h4 class="section-title">Skills</h4>
+        <div id="preview-skills" class="section-content">Skills will appear here.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

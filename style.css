@@ -1,0 +1,181 @@
+/* Base reset and global styles */
+html, body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f5f7fa;
+  color: #333;
+  height: auto; /* Allow natural height */
+  overflow-y: auto; /* Enable page scroll */
+}
+
+/* Body layout */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+header {
+  background-color: #32475c;
+  color: white;
+  padding: 30px 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 2.5rem;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  user-select: none;
+}
+
+/* Container with side-by-side layout */
+.container {
+  display: flex;
+  max-width: 1400px;
+  margin: 30px auto 60px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 6px 32px rgba(0,0,0,0.08);
+  gap: 40px;
+  padding: 40px;
+  flex-wrap: wrap; /* Allow wrapping on smaller widths */
+}
+
+/* Form styling */
+form#resume-form {
+  flex: 1 1 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Headings */
+form#resume-form h2,
+form#resume-form h4 {
+  color: #2f3b52;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+/* Labels */
+form#resume-form label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #5a6b8a;
+  margin-bottom: 6px;
+}
+
+/* Inputs and textareas */
+form#resume-form input[type="text"],
+form#resume-form input[type="number"],
+form#resume-form input[type="email"],
+form#resume-form input[type="tel"],
+form#resume-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #cad2e2;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #223358;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 36px;
+  transition: border-color 0.3s ease;
+}
+
+form#resume-form input:focus,
+form#resume-form textarea:focus {
+  outline: none;
+  border-color: #4287f5;
+  box-shadow: 0 0 6px rgba(59,130,246,0.5);
+}
+
+/* Phone input group */
+.phone-input {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.country-code {
+  width: 55px;
+  background-color: #f0f0f0;
+  border: 1.5px solid #cad2e2;
+  border-radius: 8px;
+  padding: 12px 0;
+  font-weight: 600;
+  color: #223358;
+  text-align: center;
+  user-select: none;
+}
+
+/* Buttons */
+button {
+  padding: 14px 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border-radius: 10px;
+  border: none;
+  background: #4287f5;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  letter-spacing: 0.04em;
+  margin-top: 10px;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+/* Preview panel styling */
+#resume-preview {
+  flex: 1 1 600px;
+  background: #f9fafb;
+  padding: 36px 40px;
+  color: #212b3f;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.6;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.08);
+  display: flex;
+  flex-direction: column;
+  word-wrap: break-word;
+  min-width: 300px;
+}
+
+/* Preview headings */
+#resume-preview h2 {
+  margin-bottom: 0.5em;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+#resume-preview h3 {
+  font-weight: 700;
+  margin-bottom: 0.3em;
+  color: #334155;
+}
+
+.section-title {
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 2px solid #cbd5e1;
+  margin-top: 2em;
+  margin-bottom: 0.5em;
+  font-size: 1.15rem;
+}
+
+.section-content {
+  margin-bottom: 1.2em;
+  white-space: pre-wrap;
+}
+
+hr {
+  margin: 16px 0;
+  border: none;
+  border-top: 1.5px solid #e2e8f0;
+}
