@@ -1,90 +1,127 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dynamic Resume Builder</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Resume Builder</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Dynamic Resume Builder</h1>
-  </header>
-
-  <div class="container">
-
-    <!-- Form Panel -->
-    <form id="resume-form">
-      <h2>Enter Your Details</h2>
-
-      <h4>Personal Information</h4>
-
-      <label for="name">Name</label>
-      <input type="text" id="name" placeholder="Your full name" required />
-
-      <label for="age">Age</label>
-      <input type="number" id="age" placeholder="Your age" min="1" max="150" required />
-
-      <label for="email">Email</label>
-      <input type="email" id="email" placeholder="example@mail.com" required />
-
-      <label for="phone">Phone</label>
-      <div class="phone-input">
-        <input type="text" readonly class="country-code" value="+91" />
-        <input
-          type="tel"
-          id="phone"
-          placeholder="10-digit number"
-          pattern="\\d{10}"
-          required
-          maxlength="10"
-        />
-      </div>
-
-      <h4>Education</h4>
-      <div id="education-list"></div>
-      <button type="button" id="add-education">Add Education Entry</button>
-
-      <h4>Work Experience</h4>
-      <div id="work-list"></div>
-      <button type="button" id="add-work">Add Work Experience</button>
-
-      <h4>Skills</h4>
-      <div id="skill-list"></div>
-      <button type="button" id="add-skill">Add Skill</button>
-
-      <button type="button" id="reset-btn">Reset</button>
-      <button type="button" id="download-btn">Download as PDF</button>
-    </form>
-
-    <!-- Preview Panel -->
-    <div id="resume-preview">
-      <h2>RESUME</h2>
-      <h3 id="preview-name">Your Name</h3>
-      <p><strong>Age:</strong> <span id="preview-age">--</span></p>
-      <p><strong>Email:</strong> <span id="preview-email">your.email@example.com</span></p>
-      <p><strong>Phone:</strong> <span id="preview-phone">+91-XXXXXXXXXX</span></p>
-      <hr />
-
-      <div>
-        <h4 class="section-title">Education</h4>
-        <div id="preview-education" class="section-content">Education details will appear here.</div>
-      </div>
-
-      <div>
-        <h4 class="section-title">Work Experience</h4>
-        <div id="preview-work" class="section-content">Work experience details will appear here.</div>
-      </div>
-
-      <div>
-        <h4 class="section-title">Skills</h4>
-        <div id="preview-skills" class="section-content">Skills will appear here.</div>
-      </div>
+    <!-- Theme Selector -->
+    <div class="theme-selector">
+        <button class="theme-btn theme-blue" onclick="changeTheme('#2563eb')"></button>
+        <button class="theme-btn theme-green" onclick="changeTheme('#059669')"></button>
+        <button class="theme-btn theme-purple" onclick="changeTheme('#7c3aed')"></button>
+        <button class="theme-btn theme-orange" onclick="changeTheme('#ea580c')"></button>
+        <button class="theme-btn theme-teal" onclick="changeTheme('#0d9488')"></button>
     </div>
 
-  </div>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="nav-item active" onclick="showStep(1)">1</div>
+            <div class="nav-item" onclick="showStep(2)">2</div>
+            <div class="nav-item" onclick="showStep(3)">3</div>
+            <div class="nav-item" onclick="showStep(4)">4</div>
+            <div class="nav-item" onclick="showStep(5)">5</div>
+        </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
-  <script src="app.js"></script>
+        <div class="main-content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <!-- Step 1: Personal Information -->
+                <div class="form-step active" id="step1">
+                    <h2 class="section-title">Personal Information</h2>
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" min="16" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number *</label>
+                        <input type="tel" id="mobile" placeholder="+91 XXXXXXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" required>
+                        <div class="error-message" id="emailError"></div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Education -->
+                <div class="form-step" id="step2">
+                    <h2 class="section-title">Education</h2>
+                    <div id="educationContainer">
+                        <!-- Education entries will be dynamically added here -->
+                    </div>
+                    <button class="add-btn" onclick="addEducation()">+ Add Education</button>
+                </div>
+
+                <!-- Step 3: Work Experience -->
+                <div class="form-step" id="step3">
+                    <h2 class="section-title">Work Experience</h2>
+                    <div id="experienceContainer">
+                        <!-- Experience entries will be dynamically added here -->
+                    </div>
+                    <button class="add-btn" onclick="addExperience()">+ Add Work Experience</button>
+                </div>
+
+                <!-- Step 4: Skills -->
+                <div class="form-step" id="step4">
+                    <h2 class="section-title">Skills</h2>
+                    <div class="form-group">
+                        <label for="skillInput">Add Skill</label>
+                        <input type="text" id="skillInput" placeholder="Enter a skill and press Enter">
+                    </div>
+                    <div class="skills-container" id="skillsContainer">
+                        <!-- Skills will be displayed here -->
+                    </div>
+                </div>
+
+                <!-- Step 5: Review -->
+                <div class="form-step" id="step5">
+                    <h2 class="section-title">Review & Actions</h2>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-danger" onclick="showResetModal()">Reset All Data</button>
+                        <button class="btn btn-primary" onclick="saveData()">Save Progress</button>
+                        <button class="btn btn-success" onclick="loadData()">Load Saved Data</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="preview-section">
+                <button class="print-btn" onclick="printResume()">🖨️ Print Resume</button>
+                
+                <div class="template-selector">
+                    <span>Template:</span>
+                    <button class="template-btn active" onclick="changeTemplate('classic')">Classic</button>
+                    <button class="template-btn" onclick="changeTemplate('modern')">Modern</button>
+                    <button class="template-btn" onclick="changeTemplate('minimal')">Minimal</button>
+                </div>
+
+                <div class="resume-preview" id="resumePreview">
+                    <!-- Resume preview will be generated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div class="modal" id="resetModal">
+        <div class="modal-content">
+            <h3>Confirm Reset</h3>
+            <p>Are you sure you want to reset all data? This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" onclick="resetAll()">Yes, Reset</button>
+                <button class="btn btn-primary" onclick="hideResetModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
 </body>
 </html>

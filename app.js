@@ -1,301 +1,455 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('resume-form');
+let currentStep = 1;
+        let currentTemplate = 'classic';
+        let educationCount = 0;
+        let experienceCount = 0;
+        let skills = [];
 
-  // Containers for dynamic entries
-  const educationList = document.getElementById('education-list');
-  const workList = document.getElementById('work-list');
-  const skillList = document.getElementById('skill-list');
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            addEducation(); // Add initial education entry
+            loadData(); // Load saved data if available
+            addEventListeners();
+            updatePreview();
+        });
 
-  // Preview elements
-  const preview = {
-    name: document.getElementById('preview-name'),
-    age: document.getElementById('preview-age'),
-    email: document.getElementById('preview-email'),
-    phone: document.getElementById('preview-phone'),
-    education: document.getElementById('preview-education'),
-    work: document.getElementById('preview-work'),
-    skills: document.getElementById('preview-skills'),
-  };
+        function addEventListeners() {
+            // Real-time preview updates
+            document.addEventListener('input', updatePreview);
+            
+            // Email validation
+            document.getElementById('email').addEventListener('blur', validateEmail);
+            
+            // Mobile number formatting
+            document.getElementById('mobile').addEventListener('input', formatMobile);
+            
+            // Skills input
+            document.getElementById('skillInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addSkill();
+                }
+            });
+        }
 
-  // Create input groups for Education entry
-  function createEducationEntry(data = {}) {
-    const div = document.createElement('div');
-    div.classList.add('education-entry');
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            // Show selected step
+            document.getElementById(`step${step}`).classList.add('active');
+            document.querySelectorAll('.nav-item')[step - 1].classList.add('active');
+            
+            currentStep = step;
+        }
 
-    div.innerHTML = `
-      <input type="text" placeholder="Institute Name" class="institute" value="${data.institute || ''}" required />
-      <input type="text" placeholder="Address" class="address" value="${data.address || ''}" required />
-      <input type="text" placeholder="Year Range (e.g. 2018-2020)" class="years" value="${data.years || ''}" required />
-      <input type="text" placeholder="Degree or Subjects" class="degree" value="${data.degree || ''}" required />
-      <input type="text" placeholder="CGPA or %" class="cgpa" value="${data.cgpa || ''}" required />
-      <button type="button" class="remove-education">Remove</button>
-      <hr />
-    `;
+        function changeTheme(color) {
+            document.documentElement.style.setProperty('--primary-color', color);
+            updatePreview();
+        }
 
-    // Remove button
-    div.querySelector('.remove-education').addEventListener('click', () => {
-      div.remove();
-      updatePreview();
-      saveData();
-    });
+        function changeTemplate(template) {
+            currentTemplate = template;
+            document.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const preview = document.getElementById('resumePreview');
+            preview.className = `resume-preview template-${template}`;
+            updatePreview();
+        }
 
-    // Inputs change update
-    div.querySelectorAll('input').forEach(input => {
-      input.addEventListener('input', () => {
-        updatePreview();
-        saveData();
-      });
-    });
+        function addEducation() {
+            educationCount++;
+            const container = document.getElementById('educationContainer');
+            const educationDiv = document.createElement('div');
+            educationDiv.className = 'multi-entry';
+            educationDiv.innerHTML = `
+                <button class="remove-btn" onclick="removeEducation(this)">×</button>
+                <div class="form-group">
+                    <label>Institution Name *</label>
+                    <input type="text" name="edu_institution_${educationCount}" required>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" name="edu_address_${educationCount}">
+                </div>
+                <div class="form-group">
+                    <label>Year Range *</label>
+                    <input type="text" name="edu_year_${educationCount}" placeholder="2020-2024" required>
+                </div>
+                <div class="form-group">
+                    <label>Degree/Subjects *</label>
+                    <input type="text" name="edu_degree_${educationCount}" required>
+                </div>
+                <div class="form-group">
+                    <label>CGPA/Percentage</label>
+                    <input type="text" name="edu_grade_${educationCount}" placeholder="8.5 CGPA or 85%">
+                </div>
+            `;
+            container.appendChild(educationDiv);
+        }
 
-    return div;
-  }
+        function removeEducation(button) {
+            if (document.querySelectorAll('#educationContainer .multi-entry').length > 1) {
+                button.parentElement.remove();
+                updatePreview();
+            }
+        }
 
-  // Create input groups for Work entry
-  function createWorkEntry(data = {}) {
-    const div = document.createElement('div');
-    div.classList.add('work-entry');
+        function addExperience() {
+            experienceCount++;
+            const container = document.getElementById('experienceContainer');
+            const experienceDiv = document.createElement('div');
+            experienceDiv.className = 'multi-entry';
+            experienceDiv.innerHTML = `
+                <button class="remove-btn" onclick="removeExperience(this)">×</button>
+                <div class="form-group">
+                    <label>Company Name *</label>
+                    <input type="text" name="exp_company_${experienceCount}" required>
+                </div>
+                <div class="form-group">
+                    <label>Company Address</label>
+                    <input type="text" name="exp_address_${experienceCount}">
+                </div>
+                <div class="form-group">
+                    <label>Year Range *</label>
+                    <input type="text" name="exp_year_${experienceCount}" placeholder="2022-2024" required>
+                </div>
+                <div class="form-group">
+                    <label>Position/Role *</label>
+                    <input type="text" name="exp_position_${experienceCount}" required>
+                </div>
+            `;
+            container.appendChild(experienceDiv);
+        }
 
-    div.innerHTML = `
-      <input type="text" placeholder="Company Name" class="company" value="${data.company || ''}" required />
-      <input type="text" placeholder="Address" class="address" value="${data.address || ''}" required />
-      <input type="text" placeholder="Post Held" class="post" value="${data.post || ''}" required />
-      <input type="text" placeholder="Years Worked (e.g. 2018-2020)" class="years" value="${data.years || ''}" required />
-      <button type="button" class="remove-work">Remove</button>
-      <hr />
-    `;
+        function removeExperience(button) {
+            button.parentElement.remove();
+            updatePreview();
+        }
 
-    div.querySelector('.remove-work').addEventListener('click', () => {
-      div.remove();
-      updatePreview();
-      saveData();
-    });
+        function addSkill() {
+            const input = document.getElementById('skillInput');
+            const skill = input.value.trim();
+            
+            if (skill && !skills.includes(skill)) {
+                skills.push(skill);
+                updateSkillsDisplay();
+                updatePreview();
+                input.value = '';
+            }
+        }
 
-    div.querySelectorAll('input').forEach(input => {
-      input.addEventListener('input', () => {
-        updatePreview();
-        saveData();
-      });
-    });
+        function removeSkill(index) {
+            skills.splice(index, 1);
+            updateSkillsDisplay();
+            updatePreview();
+        }
 
-    return div;
-  }
+        function updateSkillsDisplay() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = skills.map((skill, index) => `
+                <div class="skill-tag">
+                    ${skill}
+                    <button class="skill-remove" onclick="removeSkill(${index})">×</button>
+                </div>
+            `).join('');
+        }
 
-  // Create input for Skill entry
-  function createSkillEntry(value = '') {
-    const div = document.createElement('div');
-    div.classList.add('skill-entry');
+        function validateEmail() {
+            const email = document.getElementById('email').value;
+            const emailError = document.getElementById('emailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email && !emailRegex.test(email)) {
+                emailError.textContent = 'Please enter a valid email address';
+                document.getElementById('email').classList.add('error');
+            } else {
+                emailError.textContent = '';
+                document.getElementById('email').classList.remove('error');
+            }
+        }
 
-    div.innerHTML = `
-      <input type="text" placeholder="Skill" class="skill" value="${value}" required />
-      <button type="button" class="remove-skill">Remove</button>
-      <hr />
-    `;
+        function formatMobile() {
+            const mobile = document.getElementById('mobile');
+            let value = mobile.value.replace(/\D/g, '');
+            
+            if (!value.startsWith('91')) {
+                value = '91' + value;
+            }
+            
+            mobile.value = '+' + value;
+        }
 
-    div.querySelector('.remove-skill').addEventListener('click', () => {
-      div.remove();
-      updatePreview();
-      saveData();
-    });
+        function updatePreview() {
+            const preview = document.getElementById('resumePreview');
+            const name = document.getElementById('name').value || 'Your Name';
+            const age = document.getElementById('age').value;
+            const mobile = document.getElementById('mobile').value;
+            const email = document.getElementById('email').value;
 
-    div.querySelector('input').addEventListener('input', () => {
-      updatePreview();
-      saveData();
-    });
+            // Get education data
+            const educations = Array.from(document.querySelectorAll('#educationContainer .multi-entry')).map(entry => ({
+                institution: entry.querySelector('[name^="edu_institution_"]').value,
+                address: entry.querySelector('[name^="edu_address_"]').value,
+                year: entry.querySelector('[name^="edu_year_"]').value,
+                degree: entry.querySelector('[name^="edu_degree_"]').value,
+                grade: entry.querySelector('[name^="edu_grade_"]').value
+            })).filter(edu => edu.institution);
 
-    return div;
-  }
+            // Get experience data
+            const experiences = Array.from(document.querySelectorAll('#experienceContainer .multi-entry')).map(entry => ({
+                company: entry.querySelector('[name^="exp_company_"]').value,
+                address: entry.querySelector('[name^="exp_address_"]').value,
+                year: entry.querySelector('[name^="exp_year_"]').value,
+                position: entry.querySelector('[name^="exp_position_"]').value
+            })).filter(exp => exp.company);
 
-  // Append initial input groups for form (1 each at start)
-  function initForm() {
-    if (educationList.children.length === 0) {
-      educationList.appendChild(createEducationEntry());
-    }
-    if (workList.children.length === 0) {
-      workList.appendChild(createWorkEntry());
-    }
-    if (skillList.children.length === 0) {
-      skillList.appendChild(createSkillEntry());
-    }
-  }
+            preview.innerHTML = `
+                <div class="resume-header">
+                    <div class="resume-name">${name}</div>
+                    <div class="resume-contact">
+                        ${age ? `<span>Age: ${age}</span>` : ''}
+                        ${mobile ? `<span>${mobile}</span>` : ''}
+                        ${email ? `<span>${email}</span>` : ''}
+                    </div>
+                </div>
 
-  // Update preview from form data
-  function updatePreview() {
-    preview.name.textContent = form.name?.value.trim() || 'Your Name';
-    preview.age.textContent = form.age?.value.trim() || '--';
-    preview.email.textContent = form.email?.value.trim() || 'your.email@example.com';
+                ${educations.length > 0 ? `
+                <div class="resume-section">
+                    <div class="resume-section-title">EDUCATION</div>
+                    ${educations.map(edu => `
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <div class="resume-item-title">${edu.institution} ${edu.year ? `(${edu.year})` : ''}</div>
+                            </div>
+                            ${edu.address ? `<div class="resume-item-subtitle">${edu.address}</div>` : ''}
+                            <div>${edu.degree}</div>
+                            ${edu.grade ? `<div>Grade: ${edu.grade}</div>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+                ` : ''}
 
-    preview.phone.textContent = form.phone?.value.trim() ? `+91-${form.phone.value.trim()}` : '+91-XXXXXXXXXX';
+                ${experiences.length > 0 ? `
+                <div class="resume-section">
+                    <div class="resume-section-title">WORK EXPERIENCE</div>
+                    ${experiences.map(exp => `
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <div class="resume-item-title">${exp.position}</div>
+                                <div>${exp.year}</div>
+                            </div>
+                            <div class="resume-item-subtitle">${exp.company}</div>
+                            ${exp.address ? `<div>${exp.address}</div>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+                ` : ''}
 
-    // Education preview
-    let educations = [];
-    educationList.querySelectorAll('.education-entry').forEach(item => {
-      const institute = item.querySelector('.institute').value.trim();
-      if (!institute) return;
-      const address = item.querySelector('.address').value.trim();
-      const years = item.querySelector('.years').value.trim();
-      const degree = item.querySelector('.degree').value.trim();
-      const cgpa = item.querySelector('.cgpa').value.trim();
+                ${skills.length > 0 ? `
+                <div class="resume-section">
+                    <div class="resume-section-title">SKILLS</div>
+                    <div class="resume-skills">
+                        ${skills.map(skill => `<div class="resume-skill">• ${skill}</div>`).join('')}
+                    </div>
+                </div>
+                ` : ''}
+            `;
+        }
 
-      educations.push(
-        `<div><strong>${institute}</strong> (${years})<br>Degree: ${degree}, CGPA/%: ${cgpa}<br><small>${address}</small></div>`
-      );
-    });
-    preview.education.innerHTML = educations.length ? educations.join('') : 'Education details will appear here.';
+        function saveData() {
+            const data = {
+                name: document.getElementById('name').value,
+                age: document.getElementById('age').value,
+                mobile: document.getElementById('mobile').value,
+                email: document.getElementById('email').value,
+                educations: Array.from(document.querySelectorAll('#educationContainer .multi-entry')).map(entry => ({
+                    institution: entry.querySelector('[name^="edu_institution_"]').value,
+                    address: entry.querySelector('[name^="edu_address_"]').value,
+                    year: entry.querySelector('[name^="edu_year_"]').value,
+                    degree: entry.querySelector('[name^="edu_degree_"]').value,
+                    grade: entry.querySelector('[name^="edu_grade_"]').value
+                })),
+                experiences: Array.from(document.querySelectorAll('#experienceContainer .multi-entry')).map(entry => ({
+                    company: entry.querySelector('[name^="exp_company_"]').value,
+                    address: entry.querySelector('[name^="exp_address_"]').value,
+                    year: entry.querySelector('[name^="exp_year_"]').value,
+                    position: entry.querySelector('[name^="exp_position_"]').value
+                })),
+                skills: skills,
+                template: currentTemplate
+            };
 
-    // Work experience preview
-    let works = [];
-    workList.querySelectorAll('.work-entry').forEach(item => {
-      const company = item.querySelector('.company').value.trim();
-      if (!company) return;
-      const address = item.querySelector('.address').value.trim();
-      const post = item.querySelector('.post').value.trim();
-      const years = item.querySelector('.years').value.trim();
+            // Store in memory (simulating localStorage)
+            window.resumeData = data;
+            // Removed alert popup
+        }
 
-      works.push(
-        `<div><strong>${company}</strong> (${years})<br>Post: ${post}<br><small>${address}</small></div>`
-      );
-    });
-    preview.work.innerHTML = works.length ? works.join('') : 'Work experience details will appear here.';
+        function loadData() {
+            const data = window.resumeData;
+            if (!data) return;
 
-    // Skills preview
-    let skills = [];
-    skillList.querySelectorAll('.skill-entry').forEach(item => {
-      const skill = item.querySelector('.skill').value.trim();
-      if (skill) skills.push(skill);
-    });
-    preview.skills.textContent = skills.length ? skills.join(', ') : 'Skills will appear here.';
-  }
+            document.getElementById('name').value = data.name || '';
+            document.getElementById('age').value = data.age || '';
+            document.getElementById('mobile').value = data.mobile || '';
+            document.getElementById('email').value = data.email || '';
 
-  // Save to localStorage
-  function saveData() {
-    const data = {
-      name: form.name.value,
-      age: form.age.value,
-      email: form.email.value,
-      phone: form.phone.value,
-      education: [],
-      work: [],
-      skills: [],
-    };
+            // Clear existing entries
+            document.getElementById('educationContainer').innerHTML = '';
+            document.getElementById('experienceContainer').innerHTML = '';
+            
+            educationCount = 0;
+            experienceCount = 0;
 
-    educationList.querySelectorAll('.education-entry').forEach(item => {
-      data.education.push({
-        institute: item.querySelector('.institute').value,
-        address: item.querySelector('.address').value,
-        years: item.querySelector('.years').value,
-        degree: item.querySelector('.degree').value,
-        cgpa: item.querySelector('.cgpa').value,
-      });
-    });
+            // Load education data
+            if (data.educations && data.educations.length > 0) {
+                data.educations.forEach(edu => {
+                    addEducation();
+                    const lastEntry = document.querySelector('#educationContainer .multi-entry:last-child');
+                    lastEntry.querySelector('[name^="edu_institution_"]').value = edu.institution || '';
+                    lastEntry.querySelector('[name^="edu_address_"]').value = edu.address || '';
+                    lastEntry.querySelector('[name^="edu_year_"]').value = edu.year || '';
+                    lastEntry.querySelector('[name^="edu_degree_"]').value = edu.degree || '';
+                    lastEntry.querySelector('[name^="edu_grade_"]').value = edu.grade || '';
+                });
+            } else {
+                addEducation(); // Add at least one education entry
+            }
 
-    workList.querySelectorAll('.work-entry').forEach(item => {
-      data.work.push({
-        company: item.querySelector('.company').value,
-        address: item.querySelector('.address').value,
-        post: item.querySelector('.post').value,
-        years: item.querySelector('.years').value,
-      });
-    });
+            // Load experience data
+            if (data.experiences && data.experiences.length > 0) {
+                data.experiences.forEach(exp => {
+                    addExperience();
+                    const lastEntry = document.querySelector('#experienceContainer .multi-entry:last-child');
+                    lastEntry.querySelector('[name^="exp_company_"]').value = exp.company || '';
+                    lastEntry.querySelector('[name^="exp_address_"]').value = exp.address || '';
+                    lastEntry.querySelector('[name^="exp_year_"]').value = exp.year || '';
+                    lastEntry.querySelector('[name^="exp_position_"]').value = exp.position || '';
+                });
+            }
 
-    skillList.querySelectorAll('.skill-entry').forEach(item => {
-      data.skills.push(item.querySelector('.skill').value);
-    });
+            // Load skills
+            skills = data.skills || [];
+            updateSkillsDisplay();
 
-    localStorage.setItem('resumeData', JSON.stringify(data));
-  }
+            // Load template
+            if (data.template) {
+                changeTemplate(data.template);
+                document.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`[onclick="changeTemplate('${data.template}')"]`).classList.add('active');
+            }
 
-  // Load from localStorage
-  function loadData() {
-    const saved = localStorage.getItem('resumeData');
-    if (!saved) return;
+            updatePreview();
+        }
 
-    const data = JSON.parse(saved);
-    form.name.value = data.name || '';
-    form.age.value = data.age || '';
-    form.email.value = data.email || '';
-    form.phone.value = data.phone || '';
+        function showResetModal() {
+            document.getElementById('resetModal').style.display = 'block';
+        }
 
-    educationList.innerHTML = '';
-    if (data.education && data.education.length) {
-      data.education.forEach(edu => {
-        educationList.appendChild(createEducationEntry(edu));
-      });
-    } else {
-      educationList.appendChild(createEducationEntry());
-    }
+        function hideResetModal() {
+            document.getElementById('resetModal').style.display = 'none';
+        }
 
-    workList.innerHTML = '';
-    if (data.work && data.work.length) {
-      data.work.forEach(work => {
-        workList.appendChild(createWorkEntry(work));
-      });
-    } else {
-      workList.appendChild(createWorkEntry());
-    }
+        function resetAll() {
+            // Clear all form fields
+            document.getElementById('name').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('mobile').value = '';
+            document.getElementById('email').value = '';
 
-    skillList.innerHTML = '';
-    if (data.skills && data.skills.length) {
-      data.skills.forEach(skill => {
-        skillList.appendChild(createSkillEntry(skill));
-      });
-    } else {
-      skillList.appendChild(createSkillEntry());
-    }
-  }
+            // Clear education entries
+            document.getElementById('educationContainer').innerHTML = '';
+            educationCount = 0;
+            addEducation(); // Add one empty education entry
 
-  // Reset form and preview
-  function resetAll() {
-    form.name.value = '';
-    form.age.value = '';
-    form.email.value = '';
-    form.phone.value = '';
-    educationList.innerHTML = '';
-    workList.innerHTML = '';
-    skillList.innerHTML = '';
+            // Clear experience entries
+            document.getElementById('experienceContainer').innerHTML = '';
+            experienceCount = 0;
 
-    initForm();
-    updatePreview();
-    localStorage.removeItem('resumeData');
-  }
+            // Clear skills
+            skills = [];
+            updateSkillsDisplay();
 
-  // Download PDF using html2pdf
-  function downloadPDF() {
-    const element = document.getElementById('resume-preview');
-    const opt = {
-      margin: 10,
-      filename: (form.name.value.trim() || 'resume') + '.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    };
-    html2pdf().set(opt).from(element).save();
-  }
+            // Reset template
+            currentTemplate = 'classic';
+            document.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('[onclick="changeTemplate(\'classic\')"]').classList.add('active');
 
-  // Event Listeners for adding entries
-  document.getElementById('add-education').addEventListener('click', () => {
-    educationList.appendChild(createEducationEntry());
-  });
+            // Clear saved data
+            window.resumeData = null;
 
-  document.getElementById('add-work').addEventListener('click', () => {
-    workList.appendChild(createWorkEntry());
-  });
+            // Update preview
+            updatePreview();
 
-  document.getElementById('add-skill').addEventListener('click', () => {
-    skillList.appendChild(createSkillEntry());
-  });
+            // Hide modal
+            hideResetModal();
 
-  // Buttons
-  document.getElementById('reset-btn').addEventListener('click', resetAll);
-  document.getElementById('download-btn').addEventListener('click', downloadPDF);
+            // Go back to step 1
+            showStep(1);
 
-  // Form-wide input listener to update and save preview
-  form.addEventListener('input', () => {
-    updatePreview();
-    saveData();
-  });
+            alert('All data has been reset successfully!');
+        }
 
-  // Initialize
-  initForm();
-  loadData();
-  updatePreview();
-});
+        function printResume() {
+            const printContent = document.getElementById('resumePreview');
+            const originalContent = document.body.innerHTML;
+
+            // Hide everything except the resume preview
+            document.body.style.visibility = 'hidden';
+            printContent.style.visibility = 'visible';
+            printContent.style.position = 'absolute';
+            printContent.style.left = '0';
+            printContent.style.top = '0';
+            printContent.style.width = '100%';
+
+            // Add print styles
+            const printStyles = document.createElement('style');
+            printStyles.innerHTML = `
+                @media print {
+                    * { visibility: hidden; }
+                    #resumePreview, #resumePreview * { visibility: visible; }
+                    #resumePreview {
+                        position: absolute !important;
+                        left: 0 !important;
+                        top: 0 !important;
+                        width: 100% !important;
+                        padding: 0 !important;
+                        margin: 0 !important;
+                    }
+                    body { margin: 0 !important; }
+                }
+            `;
+            document.head.appendChild(printStyles);
+
+            // Print
+            window.print();
+
+            // Restore original state
+            setTimeout(() => {
+                document.body.style.visibility = 'visible';
+                printContent.style.position = 'relative';
+                printContent.style.left = 'auto';
+                printContent.style.top = 'auto';
+                printContent.style.width = 'auto';
+                document.head.removeChild(printStyles);
+            }, 100);
+        }
+
+        // Auto-save functionality
+        setInterval(() => {
+            if (document.getElementById('name').value) {
+                saveData();
+            }
+        }, 30000); // Auto-save every 30 seconds
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'p') {
+                e.preventDefault();
+                printResume();
+            }
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                saveData();
+            }
+        });
