@@ -386,8 +386,6 @@ function resetAll() {
 
   // Go back to step 1
   showStep(1);
-
-  alert('All data has been reset successfully!');
 }
 
 function printResume() {

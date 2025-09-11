@@ -29,47 +29,47 @@
         <div class="main-content">
             <!-- Form Section -->
             <div class="form-section">
-                <!-- Step 1: Personal Information -->
+                <!-- Personal Information -->
                 <div class="form-step active" id="step1">
                     <h2 class="section-title">Personal Information</h2>
                     <div class="form-group">
                         <label for="name">Full Name *</label>
-                        <input type="text" id="name" required>
+                        <input type="text" id="name" placeholder="Full Name" required>
                     </div>
                     <div class="form-group">
-                        <label for="age">Age</label>
-                        <input type="number" id="age" min="16" max="100">
+                        <label for="age">Age *</label>
+                        <input type="number" id="age" min="16" max="100" required>
                     </div>
                     <div class="form-group">
                         <label for="mobile">Mobile Number *</label>
-                        <input type="tel" id="mobile" placeholder="+91 XXXXXXXXXX" required>
+                        <input type="tel" id="mobile" placeholder="+91-XXXXXXXXXX" required>
                     </div>
                     <div class="form-group">
                         <label for="email">Email Address *</label>
-                        <input type="email" id="email" required>
+                        <input type="email" id="email" placeholder="example@domain.com" required>
                         <div class="error-message" id="emailError"></div>
                     </div>
                 </div>
 
-                <!-- Step 2: Education -->
+                <!-- Education -->
                 <div class="form-step" id="step2">
                     <h2 class="section-title">Education</h2>
                     <div id="educationContainer">
-                        <!-- Education entries will be dynamically added here -->
+                        <!-- Dynamically adding Education fields -->
                     </div>
-                    <button class="add-btn" onclick="addEducation()">+ Add Education</button>
+                    <button class="add-btn" onclick="addEducation()">Add Education</button>
                 </div>
 
-                <!-- Step 3: Work Experience -->
+                <!--Work Experience -->
                 <div class="form-step" id="step3">
                     <h2 class="section-title">Work Experience</h2>
                     <div id="experienceContainer">
                         <!-- Experience entries will be dynamically added here -->
                     </div>
-                    <button class="add-btn" onclick="addExperience()">+ Add Work Experience</button>
+                    <button class="add-btn" onclick="addExperience()">Add Work Experience</button>
                 </div>
 
-                <!-- Step 4: Skills -->
+                <!-- Skills -->
                 <div class="form-step" id="step4">
                     <h2 class="section-title">Skills</h2>
                     <div class="form-group">
@@ -81,7 +81,7 @@
                     </div>
                 </div>
 
-                <!-- Step 5: Review -->
+                <!-- Review -->
                 <div class="form-step" id="step5">
                     <h2 class="section-title">Review & Actions</h2>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -92,7 +92,7 @@
                 </div>
             </div>
 
-            <!-- Preview Section -->
+            <!-- Resume Preview -->
             <div class="preview-section">
                 <button class="print-btn" onclick="printResume()">🖨️ Print Resume</button>
                 
